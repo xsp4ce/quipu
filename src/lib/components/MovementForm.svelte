@@ -29,6 +29,7 @@
 	let toCurrency = $derived(values.toCurrency);
 	let amount = $derived(values.amount);
 	let commission = $derived(values.commission);
+	let categoryId = $derived(values.categoryId);
 	let submitting = $state(false);
 
 	const accountGroups = $derived(
@@ -48,6 +49,7 @@
 	const isTransfer = $derived(type === 'transfer');
 	const crossCurrency = $derived(isTransfer && effectiveCurrency !== '' && effectiveToCurrency !== '' && effectiveCurrency !== effectiveToCurrency);
 	const visibleCategories = $derived(categories.filter((category) => category.kind === type));
+	const effectiveCategoryId = $derived(visibleCategories.some((category) => category.id === categoryId) ? categoryId : '');
 
 	const arrivingPreview = $derived.by(() => {
 		if (!isTransfer || crossCurrency || !effectiveCurrency) return null;
@@ -161,20 +163,22 @@
 			{#if errors.commission}<p class="mt-1 text-sm text-red-600">{errors.commission}</p>{/if}
 		</div>
 	{:else}
-		<fieldset>
-			<legend class={labelClass}>Categoría</legend>
-			<div class="flex flex-wrap gap-2">
+		<div>
+			<label for="categoryId" class={labelClass}>Categoría</label>
+			<select
+				id="categoryId"
+				name="categoryId"
+				value={effectiveCategoryId}
+				onchange={(event) => (categoryId = event.currentTarget.value)}
+				class={inputClass}
+			>
+				<option value="" disabled>Elige una categoría</option>
 				{#each visibleCategories as category (category.id)}
-					<label
-						class="cursor-pointer rounded-full bg-white px-4 py-2 text-sm font-medium shadow-sm has-checked:bg-teal-700 has-checked:text-white dark:bg-stone-900 dark:has-checked:bg-teal-600"
-					>
-						<input type="radio" name="categoryId" value={category.id} checked={values.categoryId === category.id} class="sr-only" />
-						{category.name}
-					</label>
+					<option value={category.id}>{category.name}</option>
 				{/each}
-			</div>
+			</select>
 			{#if errors.categoryId}<p class="mt-1 text-sm text-red-600">{errors.categoryId}</p>{/if}
-		</fieldset>
+		</div>
 	{/if}
 
 	<div>
