@@ -8,6 +8,7 @@
 
 	let message = $state<{ text: string; isError: boolean } | null>(null);
 	let loading = $state(false);
+	let resetting = $state(false);
 
 	const dateFormatter = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'America/Lima' });
 
@@ -113,6 +114,36 @@
 			{message.text}
 		</p>
 	{/if}
+</section>
+
+<section class="mt-6">
+	<h2 class="mb-2 text-sm font-medium text-stone-600 dark:text-stone-400">Datos de prueba</h2>
+	<form
+		method="POST"
+		action="?/resetData"
+		use:enhance={({ cancel }) => {
+			if (!confirm('¿Borrar todas las cuentas y movimientos? Esta acción no se puede deshacer.')) {
+				cancel();
+				return;
+			}
+			resetting = true;
+			return async ({ update }) => {
+				await update({ reset: false });
+				resetting = false;
+			};
+		}}
+	>
+		<button
+			type="submit"
+			disabled={resetting}
+			class="w-full rounded-2xl bg-red-600 py-4 font-semibold text-white shadow-sm active:scale-[0.98] disabled:opacity-60"
+		>
+			{resetting ? 'Borrando…' : 'RESET'}
+		</button>
+	</form>
+	<p class="mt-1 text-xs text-stone-500">Borra cuentas, tarjetas, movimientos y transferencias. Conserva categorías, tipo de cambio y passkeys.</p>
+	{#if form?.resetError}<p class="mt-1 text-sm text-red-600" role="alert">{form.resetError}</p>{/if}
+	{#if form?.resetDone}<p class="mt-1 text-sm text-teal-700 dark:text-teal-400" role="status">Datos borrados.</p>{/if}
 </section>
 
 <section class="mt-6">
