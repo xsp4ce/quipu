@@ -77,7 +77,7 @@ Se eligió Better Auth porque los datos quedan en la BD propia y no hay dependen
 
 1. **Gastos manuales:** registrar gastos con monto, moneda, categoría, fecha y cuenta.
 2. **Cuentas:** cuentas bancarias y tarjetas de crédito (fecha de corte, fecha de pago, deuda del ciclo).
-3. **Deudas con bancos:** créditos y préstamos personales.
+3. **Deudas con bancos:** descartada el 2026-12-26. Los préstamos se llevan en la app del banco y aquí solo se registra el pago como gasto.
 4. **Préstamos a terceros:** dinero prestado a amigos u otras personas.
 5. **Estados de cuenta:** cargar estados de cuenta y compararlos con lo registrado para detectar ajustes. Los bancos peruanos suelen entregarlos en PDF, así que conviene adelantar aquí la IA para extraer los movimientos.
 6. **Reportes por categoría:** con categorías propias, para saber en qué se va el dinero.
@@ -239,7 +239,7 @@ Desarrollo local desde el celular:
 
 ### Categorías
 
-- Gasto: Comida, Combustible, Pago de servicios, Suscripciones, Comisión de billetera.
+- Gasto: Comida, Combustible, Pago de servicios, Suscripciones, Comisión de billetera, Pago de préstamo (bancos), Devolución de dinero (dinero que me prestaron y devuelvo).
 - Ingreso: Sueldo, Freelance, Devoluciones, Otros.
 
 ### Comisión de billetera
@@ -330,33 +330,20 @@ Orden para salir a producción:
 
 ## Retomar aquí
 
-Última sesión: 2026-11-21.
+Última sesión: 2026-12-26.
 
 ### Estado actual
 
-- **Fase 1:** completa y desplegada en Railway.
-- **Fase 2:** código completo, `npm run check` sin errores y migraciones 0001 a 0003 aplicadas en la base de datos compartida.
-- **Producción está caída** hasta que se haga commit y push del código de la fase 2. La base de datos ya tiene el modelo nuevo y el código desplegado sigue siendo el de la fase 1.
+- **Fases 1 y 2:** código en `main`. El usuario está probando la fase 2 en producción.
+- **Fase 3:** descartada. Los préstamos se llevan en la app del banco y en Quipu solo se registra el pago como gasto.
+- **Migraciones:** 0000 a 0005 aplicadas en la base de datos compartida.
+- **Botón RESET en Ajustes:** borra cuentas, tarjetas, movimientos y transferencias del usuario. Es temporal, para las pruebas.
 
 ### Pendiente inmediato
 
-1. Commit y push a `main`:
-   ```
-   Phase 2: accounts, credit cards, incomes and transfers
-
-   - Add cash, bank and credit card accounts with opening balances
-   - Add incomes and transfers with optional wallet commission
-   - Show credit card debt, cycle spending, statement and due dates
-   - Add USD to PEN reference rate in settings
-   - Store signed amounts and migrate existing data
-   ```
-2. Probar en producción, en este orden:
-   1. Crear las cuentas: BCP, Interbank y las 4 tarjetas, con su saldo o deuda actual.
-   2. Registrar un gasto con tarjeta en dólares.
-   3. Registrar una transferencia con comisión.
-   4. Guardar el tipo de cambio en Ajustes y revisar la línea disponible de una tarjeta.
-3. Corregir lo que salga de las pruebas.
-4. Pasar a la fase 3: deudas con bancos y préstamos personales. Hay que definir el alcance con el usuario antes de modelar.
+1. Terminar las pruebas de la fase 2 y corregir lo que salga.
+2. Quitar el botón RESET al terminar las pruebas.
+3. Pasar a la fase 4: préstamos a terceros. Hay que definir el alcance con el usuario antes de modelar.
 
 ### Temas abiertos
 
