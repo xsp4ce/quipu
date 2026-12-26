@@ -13,15 +13,21 @@
 	</div>
 
 	{#if account.card}
-		<div class="mt-2 flex flex-wrap gap-x-4 text-lg font-semibold tabular-nums">
-			{#each account.currencies as currency (currency)}
-				<span>{formatCents(account.card.debt[currency], currency)}</span>
-			{/each}
-		</div>
-		<p class="mt-1 text-sm text-stone-500">
-			Deuda{#if account.card.availableCents !== null}&nbsp;·
-				{#if account.card.availableCents < 0}<span class="text-red-600">Sobrelínea {formatAbsCents(account.card.availableCents, 'PEN')}</span>{:else}Disp. {formatCents(account.card.availableCents, 'PEN')}{/if}{/if}{#if account.card.cycle}&nbsp;· Pago {formatShortDay(account.card.cycle.nextPaymentDue)}{/if}
+		<p class="mt-2 text-lg font-semibold tabular-nums">
+			{#if account.card.availableCents === null}
+				<span class="text-sm font-normal text-stone-500">Define el tipo de cambio en Ajustes</span>
+			{:else if account.card.availableCents < 0}
+				<span class="text-red-600">Sobrelínea {formatAbsCents(account.card.availableCents, 'PEN')}</span>
+			{:else}
+				{formatCents(account.card.availableCents, 'PEN')}
+			{/if}
 		</p>
+		<p class="mt-1 text-sm text-stone-500 tabular-nums">
+			Deuda{#each account.currencies as currency (currency)}{' - '}{formatCents(account.card.debt[currency], currency)}{/each}
+		</p>
+		{#if account.card.cycle}
+			<p class="text-sm text-stone-500">Pago {formatShortDay(account.card.cycle.nextPaymentDue)}</p>
+		{/if}
 	{:else}
 		<div class="mt-2 flex flex-wrap gap-x-4 text-lg font-semibold tabular-nums">
 			{#each account.currencies as currency (currency)}
