@@ -191,7 +191,7 @@
 
 	<div>
 		<label for="occurredAt" class={labelClass}>Fecha y hora</label>
-		<input id="occurredAt" name="occurredAt" type="datetime-local" value={values.occurredAt} class={inputClass} />
+		<input id="occurredAt" name="occurredAt" type="datetime-local" value={values.occurredAt} class="{inputClass} block min-w-0 max-w-full appearance-none" />
 		{#if errors.occurredAt}<p class="mt-1 text-sm text-red-600">{errors.occurredAt}</p>{/if}
 	</div>
 
