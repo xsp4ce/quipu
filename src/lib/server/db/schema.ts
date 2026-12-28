@@ -11,6 +11,7 @@ import {
 	text,
 	timestamp,
 	unique,
+	uniqueIndex,
 	uuid
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
@@ -22,6 +23,8 @@ export const currency = pgEnum('currency', ['PEN', 'USD']);
 export const accountKind = pgEnum('account_kind', ['cash', 'bank', 'credit_card']);
 
 export const categoryKind = pgEnum('category_kind', ['expense', 'income']);
+
+export const loanDirection = pgEnum('loan_direction', ['lent', 'borrowed']);
 
 export const categories = pgTable(
 	'categories',
@@ -89,6 +92,31 @@ export const transfers = pgTable(
 	(table) => [check('transfers_exchange_rate_check', sql`${table.exchangeRate} is null or ${table.exchangeRate} > 0`)]
 );
 
+export const personalLoans = pgTable(
+	'personal_loans',
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		userId: text()
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		direction: loanDirection().notNull(),
+		person: text().notNull(),
+		currency: currency().notNull(),
+		initialCents: bigint({ mode: 'number' }).notNull().default(0),
+		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+		updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow()
+	},
+	(table) => [
+		uniqueIndex('personal_loans_person_unique').on(
+			table.userId,
+			table.direction,
+			table.currency,
+			sql`lower(${table.person})`
+		),
+		check('personal_loans_initial_check', sql`${table.initialCents} >= 0`)
+	]
+);
+
 export const transactions = pgTable(
 	'transactions',
 	{
@@ -104,6 +132,7 @@ export const transactions = pgTable(
 			.notNull()
 			.references(() => financialAccounts.id),
 		transferId: uuid().references(() => transfers.id, { onDelete: 'cascade' }),
+		personalLoanId: uuid().references(() => personalLoans.id),
 		description: text(),
 		occurredAt: timestamp({ withTimezone: true }).notNull(),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -113,6 +142,7 @@ export const transactions = pgTable(
 		index().on(table.userId, table.occurredAt),
 		index().on(table.financialAccountId, table.occurredAt),
 		index().on(table.transferId),
+		index().on(table.personalLoanId),
 		check(
 			'transactions_type_check',
 			sql`${table.type} in ('expense', 'income', 'transfer_out', 'transfer_in', 'opening_balance')`
@@ -126,6 +156,10 @@ export const transactions = pgTable(
 		check(
 			'transactions_category_check',
 			sql`(${table.type} in ('expense', 'income')) = (${table.categoryId} is not null)`
+		),
+		check(
+			'transactions_personal_loan_check',
+			sql`${table.personalLoanId} is null or ${table.type} in ('expense', 'income')`
 		),
 		check(
 			'transactions_transfer_check',

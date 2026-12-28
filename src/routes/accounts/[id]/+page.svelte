@@ -12,7 +12,8 @@
 		if (movement.type === 'opening_balance') return account.card ? 'Deuda inicial' : 'Saldo inicial';
 		if (movement.type === 'transfer_out') return `Transferencia a ${movement.counterpart ?? 'otra cuenta'}`;
 		if (movement.type === 'transfer_in') return `Transferencia desde ${movement.counterpart ?? 'otra cuenta'}`;
-		return movement.categoryName ?? 'Movimiento';
+		const title = movement.categoryName ?? 'Movimiento';
+		return movement.loanPerson ? `${title} · ${movement.loanPerson}` : title;
 	}
 
 	const movementHref = (movement: (typeof data.movements)[number]) =>

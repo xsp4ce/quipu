@@ -76,9 +76,9 @@ Se eligió Better Auth porque los datos quedan en la BD propia y no hay dependen
 ## Fases de desarrollo
 
 1. **Gastos manuales:** registrar gastos con monto, moneda, categoría, fecha y cuenta.
-2. **Cuentas:** cuentas bancarias y tarjetas de crédito (fecha de corte, fecha de pago, deuda del ciclo).
+2. **Cuentas:** cuentas bancarias y tarjetas de crédito (fecha de corte, fecha de pago, deuda del ciclo). Completa el 2026-12-26.
 3. **Deudas con bancos:** descartada el 2026-12-26. Los préstamos se llevan en la app del banco y aquí solo se registra el pago como gasto.
-4. **Préstamos a terceros:** dinero prestado a amigos u otras personas.
+4. **Préstamos a terceros:** dinero prestado a amigos u otras personas. Completa el 2026-12-26: se registra con categorías sobre la cuenta elegida. El seguimiento por persona va en la sección de préstamos de Cuentas (ver "Pendiente inmediato").
 5. **Estados de cuenta:** cargar estados de cuenta y compararlos con lo registrado para detectar ajustes. Los bancos peruanos suelen entregarlos en PDF, así que conviene adelantar aquí la IA para extraer los movimientos.
 6. **Reportes por categoría:** con categorías propias, para saber en qué se va el dinero.
 7. **Proyección:** proyección real de gastos e ingresos, ajustes posibles y estrategia para pagar más las deudas.
@@ -239,8 +239,8 @@ Desarrollo local desde el celular:
 
 ### Categorías
 
-- Gasto: Comida, Combustible, Pago de servicios, Suscripciones, Comisión de billetera, Pago de préstamo (bancos), Devolución de dinero (dinero que me prestaron y devuelvo).
-- Ingreso: Sueldo, Freelance, Devoluciones, Otros.
+- Gasto: Comida, Combustible, Pago de servicios, Suscripciones, Comisión de billetera, Pago de préstamo (bancos), Devolución de dinero (dinero que me prestaron y devuelvo), Préstamo a personas.
+- Ingreso: Sueldo, Freelance, Devoluciones, Otros, Préstamo recibido.
 
 ### Comisión de billetera
 
@@ -328,22 +328,32 @@ Orden para salir a producción:
 3. Commit y push a `main`. Pendiente: lo hace el usuario.
 4. Probar en producción.
 
+## Préstamos entre personas
+
+Sección al final de Cuentas, con "Me deben" y "Debo". No incluye préstamos bancarios.
+
+- Un solo saldo por persona, dirección y moneda (tabla `personal_loans`). `transactions.personal_loan_id` enlaza cada movimiento con su préstamo.
+- El saldo pendiente se calcula: monto anterior a la app, más lo prestado, menos lo pagado. Con saldo cero se muestra como archivado.
+- Las categorías se reconocen por nombre en `src/lib/loan-form.ts`: Préstamo a personas y Préstamo recibido abren o aumentan un préstamo; Devoluciones y Devolución de dinero lo descuentan.
+- No se permite pagar más que el saldo pendiente. El pago va en la misma moneda del préstamo.
+- Prestar dinero no suma en los gastos del día. Devolver dinero sí suma, y recibir un préstamo cuenta como ingreso.
+
 ## Retomar aquí
 
 Última sesión: 2026-12-26.
 
 ### Estado actual
 
-- **Fases 1 y 2:** código en `main`. El usuario está probando la fase 2 en producción.
+- **Fases 1, 2 y 4:** completas.
 - **Fase 3:** descartada. Los préstamos se llevan en la app del banco y en Quipu solo se registra el pago como gasto.
-- **Migraciones:** 0000 a 0005 aplicadas en la base de datos compartida.
+- **Migraciones:** 0000 a 0006 aplicadas en la base de datos compartida.
 - **Botón RESET en Ajustes:** borra cuentas, tarjetas, movimientos y transferencias del usuario. Es temporal, para las pruebas.
 
 ### Pendiente inmediato
 
-1. Terminar las pruebas de la fase 2 y corregir lo que salga.
+1. Probar los préstamos entre personas en producción. `npm run check` no se ha corrido con este cambio.
 2. Quitar el botón RESET al terminar las pruebas.
-3. Pasar a la fase 4: préstamos a terceros. Hay que definir el alcance con el usuario antes de modelar.
+3. Pasar a la fase 5: estados de cuenta.
 
 ### Temas abiertos
 

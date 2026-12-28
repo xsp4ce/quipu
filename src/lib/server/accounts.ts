@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { db } from './db';
-import { categories, creditCardDetails, financialAccounts, transactions, transfers } from './db/schema';
+import { categories, creditCardDetails, financialAccounts, personalLoans, transactions, transfers } from './db/schema';
 import { getReferenceRate } from './settings';
 import { CURRENCIES, convertUsdCentsToPen, isCurrency, parseAmountToCents, parseOptionalAmountToCents, type Currency } from '#lib/money.ts';
 import { cardCycle, limaDayRange, shiftDay, todayInLima } from '#lib/dates.ts';
@@ -156,10 +156,12 @@ export async function listAccountMovements(userId: string, accountId: string, li
 			description: transactions.description,
 			occurredAt: transactions.occurredAt,
 			transferId: transactions.transferId,
-			categoryName: categories.name
+			categoryName: categories.name,
+			loanPerson: personalLoans.person
 		})
 		.from(transactions)
 		.leftJoin(categories, eq(transactions.categoryId, categories.id))
+		.leftJoin(personalLoans, eq(transactions.personalLoanId, personalLoans.id))
 		.where(and(eq(transactions.userId, userId), eq(transactions.financialAccountId, accountId)))
 		.orderBy(desc(transactions.occurredAt), desc(transactions.createdAt))
 		.limit(limit);
@@ -344,6 +346,7 @@ export async function resetFinancialData(userId: string) {
 	await db.transaction(async (tx) => {
 		await tx.delete(transactions).where(eq(transactions.userId, userId));
 		await tx.delete(transfers).where(eq(transfers.userId, userId));
+		await tx.delete(personalLoans).where(eq(personalLoans.userId, userId));
 		await tx.delete(financialAccounts).where(eq(financialAccounts.userId, userId));
 	});
 }
@@ -473,7 +476,7 @@ function centsToPlain(cents: number): string {
 	return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
 }
 
-function isUniqueViolation(error: unknown): boolean {
+export function isUniqueViolation(error: unknown): boolean {
 	const code = (error as { code?: string; cause?: { code?: string } })?.code ?? (error as { cause?: { code?: string } })?.cause?.code;
 	return code === UNIQUE_VIOLATION;
 }

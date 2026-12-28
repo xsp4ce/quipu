@@ -122,7 +122,7 @@
 		method="POST"
 		action="?/resetData"
 		use:enhance={({ cancel }) => {
-			if (!confirm('¿Borrar todas las cuentas y movimientos? Esta acción no se puede deshacer.')) {
+			if (!confirm('¿Borrar todas las cuentas, movimientos y préstamos? Esta acción no se puede deshacer.')) {
 				cancel();
 				return;
 			}
@@ -141,7 +141,7 @@
 			{resetting ? 'Borrando…' : 'RESET'}
 		</button>
 	</form>
-	<p class="mt-1 text-xs text-stone-500">Borra cuentas, tarjetas, movimientos y transferencias. Conserva categorías, tipo de cambio y passkeys.</p>
+	<p class="mt-1 text-xs text-stone-500">Borra cuentas, tarjetas, movimientos, transferencias y préstamos. Conserva categorías, tipo de cambio y passkeys.</p>
 	{#if form?.resetError}<p class="mt-1 text-sm text-red-600" role="alert">{form.resetError}</p>{/if}
 	{#if form?.resetDone}<p class="mt-1 text-sm text-teal-700 dark:text-teal-400" role="status">Datos borrados.</p>{/if}
 </section>

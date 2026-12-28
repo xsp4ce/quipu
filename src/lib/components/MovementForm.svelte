@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { ACCOUNT_KIND_LABELS, ACCOUNT_KINDS } from '#lib/account-form.ts';
 	import { formatCents, parseAmountToCents, parseOptionalAmountToCents, type Currency } from '#lib/money.ts';
+	import { loanRoleFor, NO_LOAN, type LoanSummary } from '#lib/loan-form.ts';
 	import {
 		MOVEMENT_TYPE_LABELS,
 		MOVEMENT_TYPES,
@@ -16,11 +17,12 @@
 		errors?: MovementFormErrors;
 		accounts: AccountOption[];
 		categories: CategoryOption[];
+		loans: LoanSummary[];
 		submitLabel: string;
 		action?: string;
 	};
 
-	let { values, errors = {}, accounts, categories, submitLabel, action }: Props = $props();
+	let { values, errors = {}, accounts, categories, loans, submitLabel, action }: Props = $props();
 
 	let type = $derived(values.type);
 	let accountId = $derived(values.accountId);
@@ -30,6 +32,7 @@
 	let amount = $derived(values.amount);
 	let commission = $derived(values.commission);
 	let categoryId = $derived(values.categoryId);
+	let loanId = $derived(values.loanId);
 	let submitting = $state(false);
 
 	const accountGroups = $derived(
@@ -50,6 +53,17 @@
 	const crossCurrency = $derived(isTransfer && effectiveCurrency !== '' && effectiveToCurrency !== '' && effectiveCurrency !== effectiveToCurrency);
 	const visibleCategories = $derived(categories.filter((category) => category.kind === type));
 	const effectiveCategoryId = $derived(visibleCategories.some((category) => category.id === categoryId) ? categoryId : '');
+	const loanRole = $derived(loanRoleFor(visibleCategories.find((category) => category.id === effectiveCategoryId)));
+	const people = $derived([...new Set(loans.map((loan) => loan.person))]);
+	const payableLoans = $derived(
+		loans.filter(
+			(loan) =>
+				loan.direction === loanRole?.direction &&
+				loan.currency === effectiveCurrency &&
+				(loan.pendingCents > 0 || loan.id === values.loanId)
+		)
+	);
+	const effectiveLoanId = $derived(loanId === NO_LOAN || payableLoans.some((loan) => loan.id === loanId) ? loanId : '');
 
 	const arrivingPreview = $derived.by(() => {
 		if (!isTransfer || crossCurrency || !effectiveCurrency) return null;
@@ -179,6 +193,36 @@
 			</select>
 			{#if errors.categoryId}<p class="mt-1 text-sm text-red-600">{errors.categoryId}</p>{/if}
 		</div>
+		{#if loanRole?.action === 'open'}
+			<div>
+				<label for="person" class={labelClass}>{loanRole.direction === 'lent' ? '¿A quién le prestas?' : '¿Quién te presta?'}</label>
+				<input id="person" name="person" maxlength="60" autocomplete="off" list="people" value={values.person} class={inputClass} />
+				<datalist id="people">
+					{#each people as person (person)}
+						<option value={person}></option>
+					{/each}
+				</datalist>
+				{#if errors.person}<p class="mt-1 text-sm text-red-600">{errors.person}</p>{/if}
+			</div>
+		{:else if loanRole?.action === 'payment'}
+			<div>
+				<label for="loanId" class={labelClass}>{loanRole.direction === 'lent' ? '¿Quién te devuelve?' : '¿A quién le devuelves?'}</label>
+				<select
+					id="loanId"
+					name="loanId"
+					value={effectiveLoanId}
+					onchange={(event) => (loanId = event.currentTarget.value)}
+					class={inputClass}
+				>
+					<option value="" disabled>Elige un préstamo</option>
+					{#each payableLoans as loan (loan.id)}
+						<option value={loan.id}>{loan.person} · pendiente {formatCents(loan.pendingCents, loan.currency)}</option>
+					{/each}
+					<option value={NO_LOAN}>Sin préstamo</option>
+				</select>
+				{#if errors.loanId}<p class="mt-1 text-sm text-red-600">{errors.loanId}</p>{/if}
+			</div>
+		{/if}
 	{/if}
 
 	<div>

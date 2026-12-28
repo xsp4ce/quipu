@@ -28,6 +28,7 @@
 				errors={form?.errors}
 				accounts={data.accounts}
 				categories={data.categories}
+				loans={data.loans}
 				submitLabel="Guardar"
 			/>
 		{/key}

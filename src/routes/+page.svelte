@@ -69,7 +69,7 @@
 				<li>
 					<a href="/movements/{expense.id}" class="flex items-center justify-between gap-3 px-4 py-3 active:bg-stone-50 dark:active:bg-stone-800">
 						<div class="min-w-0">
-							<p class="font-medium">{expense.categoryName}</p>
+							<p class="font-medium">{expense.categoryName}{#if expense.loanPerson}&nbsp;· {expense.loanPerson}{/if}</p>
 							<p class="truncate text-sm text-stone-500">
 								{formatTime(expense.occurredAt)} · {expense.accountName}{#if expense.description}&nbsp;· {expense.description}{/if}
 							</p>

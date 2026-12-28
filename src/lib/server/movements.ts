@@ -1,9 +1,11 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lt } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lt, ne, or } from 'drizzle-orm';
 import { db } from './db';
-import { categories, financialAccounts, transactions, transfers } from './db/schema';
+import { categories, financialAccounts, personalLoans, transactions, transfers } from './db/schema';
 import { findActiveAccount } from './accounts';
+import { findOrCreateLoan, getLoan, settleLoans, validatePerson } from './loans';
 import { centsToInput, exchangeRateFromCents, isCurrency, parseAmountToCents, parseOptionalAmountToCents, type Currency } from '#lib/money.ts';
 import { parseLimaDateTimeInput, toLimaDateTimeInput } from '#lib/dates.ts';
+import { loanRoleFor, NO_LOAN, type LoanDirection } from '#lib/loan-form.ts';
 import {
 	isMovementType,
 	type CategoryKind,
@@ -18,12 +20,15 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 type DbExecutor = Pick<typeof db, 'insert' | 'delete' | 'select'>;
 
+type LoanLink = { action: 'open'; direction: LoanDirection; person: string } | { action: 'payment'; loanId: string };
+
 type EntryInput = {
 	type: CategoryKind;
 	accountId: string;
 	currency: Currency;
 	amountCents: number;
 	categoryId: string;
+	loan: LoanLink | null;
 	description: string | null;
 	occurredAt: Date;
 };
@@ -45,7 +50,7 @@ type TransferInput = {
 export type MovementInput = EntryInput | TransferInput;
 
 type ParsedMovementForm =
-	| { ok: true; input: MovementInput }
+	| { ok: true; values: MovementFormValues; input: MovementInput }
 	| { ok: false; values: MovementFormValues; errors: MovementFormErrors };
 
 export type MovementTarget = { kind: 'expense'; occurredAt: Date } | { kind: 'account'; accountId: string };
@@ -67,15 +72,18 @@ export function listExpensesBetween(userId: string, start: Date, end: Date) {
 			description: transactions.description,
 			occurredAt: transactions.occurredAt,
 			categoryName: categories.name,
-			accountName: financialAccounts.name
+			accountName: financialAccounts.name,
+			loanPerson: personalLoans.person
 		})
 		.from(transactions)
 		.innerJoin(categories, eq(transactions.categoryId, categories.id))
 		.innerJoin(financialAccounts, eq(transactions.financialAccountId, financialAccounts.id))
+		.leftJoin(personalLoans, eq(transactions.personalLoanId, personalLoans.id))
 		.where(
 			and(
 				eq(transactions.userId, userId),
 				eq(transactions.type, 'expense'),
+				or(isNull(personalLoans.id), ne(personalLoans.direction, 'lent')),
 				gte(transactions.occurredAt, start),
 				lt(transactions.occurredAt, end)
 			)
@@ -107,6 +115,8 @@ export function emptyMovementValues(overrides: Partial<MovementFormValues> = {})
 		currency: 'PEN',
 		amount: '',
 		categoryId: '',
+		loanId: '',
+		person: '',
 		toAccountId: '',
 		toCurrency: 'PEN',
 		toAmount: '',
@@ -128,6 +138,8 @@ export async function findMovementForEdit(userId: string, transactionId: string)
 
 	if (!row.transferId) {
 		const type = row.type as CategoryKind;
+		const loan = row.personalLoanId ? await getLoan(userId, row.personalLoanId) : null;
+		const isLending = type === 'expense' && loan?.direction === 'lent';
 		return {
 			values: emptyMovementValues({
 				type,
@@ -135,10 +147,12 @@ export async function findMovementForEdit(userId: string, transactionId: string)
 				currency: row.currency,
 				amount: centsToInput(Math.abs(row.amountCents)),
 				categoryId: row.categoryId ?? '',
+				loanId: loan?.id ?? NO_LOAN,
+				person: loan?.person ?? '',
 				description: row.description ?? '',
 				occurredAt: toLimaDateTimeInput(row.occurredAt)
 			}),
-			target: targetFor(type, row.financialAccountId, row.occurredAt)
+			target: targetFor(isLending ? 'transfer' : type, row.financialAccountId, row.occurredAt)
 		};
 	}
 
@@ -179,6 +193,8 @@ export async function parseMovementForm(userId: string, formData: FormData): Pro
 		currency: field('currency'),
 		amount: field('amount'),
 		categoryId: field('categoryId'),
+		loanId: field('loanId'),
+		person: field('person'),
 		toAccountId: field('toAccountId'),
 		toCurrency: field('toCurrency'),
 		toAmount: field('toAmount'),
@@ -211,17 +227,33 @@ export async function parseMovementForm(userId: string, formData: FormData): Pro
 	const description = values.description || null;
 
 	if (values.type !== 'transfer') {
-		const categoryOk = await isUserCategory(userId, values.categoryId, values.type);
-		if (!categoryOk) errors.categoryId = 'Elige una categoría';
+		const category = await findUserCategory(userId, values.categoryId, values.type);
+		if (!category) errors.categoryId = 'Elige una categoría';
+
+		const role = loanRoleFor(category);
+		let loan: LoanLink | null = null;
+		if (role?.action === 'open') {
+			const personError = validatePerson(values.person);
+			if (personError) errors.person = personError;
+			else loan = { action: 'open', direction: role.direction, person: values.person };
+		} else if (role?.action === 'payment' && values.loanId !== NO_LOAN) {
+			const selected = await getLoan(userId, values.loanId);
+			if (!selected || selected.direction !== role.direction) errors.loanId = 'Elige un préstamo';
+			else if (selected.currency !== currency) errors.loanId = 'El préstamo está en otra moneda';
+			else loan = { action: 'payment', loanId: selected.id };
+		}
+
 		if (!account || !currency || amountCents === null || !occurredAt || Object.keys(errors).length > 0) return fail();
 		return {
 			ok: true,
+			values,
 			input: {
 				type: values.type,
 				accountId: account.id,
 				currency,
 				amountCents,
 				categoryId: values.categoryId,
+				loan,
 				description,
 				occurredAt
 			}
@@ -273,6 +305,7 @@ export async function parseMovementForm(userId: string, formData: FormData): Pro
 
 	return {
 		ok: true,
+		values,
 		input: {
 			type: 'transfer',
 			fromAccountId: account.id,
@@ -290,7 +323,10 @@ export async function parseMovementForm(userId: string, formData: FormData): Pro
 }
 
 export async function createMovement(userId: string, input: MovementInput): Promise<MovementTarget> {
-	await db.transaction((tx) => insertMovement(tx, userId, input));
+	await db.transaction(async (tx) => {
+		const loanId = await insertMovement(tx, userId, input);
+		await settleLoans(tx, userId, [loanId]);
+	});
 	return targetForInput(input);
 }
 
@@ -298,18 +334,25 @@ export async function updateMovement(userId: string, transactionId: string, inpu
 	const updated = await db.transaction(async (tx) => {
 		const removed = await removeMovement(tx, userId, transactionId);
 		if (!removed) return false;
-		await insertMovement(tx, userId, input);
+		const loanId = await insertMovement(tx, userId, input);
+		await settleLoans(tx, userId, [removed.loanId, loanId]);
 		return true;
 	});
 	return updated ? targetForInput(input) : null;
 }
 
 export async function deleteMovement(userId: string, transactionId: string): Promise<boolean> {
-	return db.transaction((tx) => removeMovement(tx, userId, transactionId));
+	return db.transaction(async (tx) => {
+		const removed = await removeMovement(tx, userId, transactionId);
+		if (!removed) return false;
+		await settleLoans(tx, userId, [removed.loanId]);
+		return true;
+	});
 }
 
-async function insertMovement(tx: DbExecutor, userId: string, input: MovementInput) {
+async function insertMovement(tx: DbExecutor, userId: string, input: MovementInput): Promise<string | null> {
 	if (input.type !== 'transfer') {
+		const loanId = input.loan ? await resolveLoanId(tx, userId, input.loan, input.currency) : null;
 		await tx.insert(transactions).values({
 			userId,
 			type: input.type,
@@ -317,10 +360,11 @@ async function insertMovement(tx: DbExecutor, userId: string, input: MovementInp
 			currency: input.currency,
 			categoryId: input.categoryId,
 			financialAccountId: input.accountId,
+			personalLoanId: loanId,
 			description: input.description,
 			occurredAt: input.occurredAt
 		});
-		return;
+		return loanId;
 	}
 
 	const sentCents = input.totalOutCents - input.commissionCents;
@@ -361,32 +405,46 @@ async function insertMovement(tx: DbExecutor, userId: string, input: MovementInp
 			financialAccountId: input.fromAccountId
 		});
 	}
+	return null;
 }
 
-async function removeMovement(tx: DbExecutor, userId: string, transactionId: string): Promise<boolean> {
-	if (!UUID_PATTERN.test(transactionId)) return false;
+function resolveLoanId(tx: DbExecutor, userId: string, loan: LoanLink, currency: Currency): string | Promise<string> {
+	return loan.action === 'payment' ? loan.loanId : findOrCreateLoan(tx, userId, loan.direction, loan.person, currency);
+}
+
+async function removeMovement(
+	tx: DbExecutor,
+	userId: string,
+	transactionId: string
+): Promise<{ loanId: string | null } | null> {
+	if (!UUID_PATTERN.test(transactionId)) return null;
 	const [row] = await tx
-		.select({ id: transactions.id, type: transactions.type, transferId: transactions.transferId })
+		.select({
+			id: transactions.id,
+			type: transactions.type,
+			transferId: transactions.transferId,
+			personalLoanId: transactions.personalLoanId
+		})
 		.from(transactions)
 		.where(and(eq(transactions.id, transactionId), eq(transactions.userId, userId)));
 
-	if (!row || row.type === 'opening_balance') return false;
+	if (!row || row.type === 'opening_balance') return null;
 
 	if (row.transferId) {
 		await tx.delete(transfers).where(and(eq(transfers.id, row.transferId), eq(transfers.userId, userId)));
 	} else {
 		await tx.delete(transactions).where(eq(transactions.id, row.id));
 	}
-	return true;
+	return { loanId: row.personalLoanId };
 }
 
-async function isUserCategory(userId: string, categoryId: string, kind: CategoryKind): Promise<boolean> {
-	if (!UUID_PATTERN.test(categoryId)) return false;
+async function findUserCategory(userId: string, categoryId: string, kind: CategoryKind): Promise<CategoryOption | null> {
+	if (!UUID_PATTERN.test(categoryId)) return null;
 	const [category] = await db
-		.select({ id: categories.id })
+		.select({ id: categories.id, name: categories.name, kind: categories.kind })
 		.from(categories)
 		.where(and(eq(categories.id, categoryId), eq(categories.userId, userId), eq(categories.kind, kind)));
-	return Boolean(category);
+	return category ?? null;
 }
 
 async function findCategoryIdByName(userId: string, name: string): Promise<string | null> {
@@ -402,7 +460,7 @@ function targetFor(type: string, accountId: string, occurredAt: Date): MovementT
 }
 
 function targetForInput(input: MovementInput): MovementTarget {
-	return input.type === 'transfer'
-		? { kind: 'account', accountId: input.fromAccountId }
-		: targetFor(input.type, input.accountId, input.occurredAt);
+	if (input.type === 'transfer') return { kind: 'account', accountId: input.fromAccountId };
+	const isLending = input.loan?.action === 'open' && input.loan.direction === 'lent';
+	return isLending ? { kind: 'account', accountId: input.accountId } : targetFor(input.type, input.accountId, input.occurredAt);
 }

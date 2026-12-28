@@ -28,6 +28,7 @@
 			errors={form?.errors}
 			accounts={data.accounts}
 			categories={data.categories}
+			loans={data.loans}
 			submitLabel="Guardar cambios"
 		/>
 	{/key}
@@ -59,4 +60,5 @@
 	>
 		{deleting ? 'Eliminando…' : 'Eliminar'}
 	</button>
+	{#if form?.deleteError}<p class="mt-1 text-center text-sm text-red-600" role="alert">{form.deleteError}</p>{/if}
 </form>

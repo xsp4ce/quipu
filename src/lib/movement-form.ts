@@ -33,6 +33,8 @@ export type MovementFormValues = {
 	currency: string;
 	amount: string;
 	categoryId: string;
+	loanId: string;
+	person: string;
 	toAccountId: string;
 	toCurrency: string;
 	toAmount: string;

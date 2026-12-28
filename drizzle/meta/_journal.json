@@ -43,6 +43,13 @@
       "when": 1798319950994,
       "tag": "0005_add_loan_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798425761632,
+      "tag": "0006_personal_loans",
+      "breakpoints": true
     }
   ]
 }
