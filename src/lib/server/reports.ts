@@ -3,18 +3,12 @@ import { db } from './db';
 import { categories, financialAccounts, personalLoans, transactions } from './db/schema';
 import { limaMonthRange } from '#lib/dates.ts';
 import type { CurrencyAmounts } from '#lib/account-form.ts';
-import type { CategoryKind, CategoryOption } from '#lib/movement-form.ts';
+import type { CategoryReport } from '#lib/category-report.ts';
+import type { CategoryOption } from '#lib/movement-form.ts';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type DateRange = { start: Date; end: Date };
-
-export type CategoryReport = {
-	id: string;
-	name: string;
-	kind: CategoryKind;
-	amounts: CurrencyAmounts;
-};
 
 export type MonthlyReport = {
 	income: CurrencyAmounts;

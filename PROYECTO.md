@@ -346,6 +346,8 @@ Se adelantó a la fase 5. Pantalla `/reports`, por mes, y detalle por categoría
 - El resumen muestra solo ingresos y gastos. Las transferencias no cuentan, incluido el pago de tarjetas.
 - Los préstamos que hago y sus devoluciones no cuentan. Los que me hacen cuentan como ingreso, y devolverlos como gasto.
 - Cada mes se muestra solo, sin compararlo con el anterior (decisión del 2026-12-29). El mes actual es un reporte en progreso.
+- Un círculo para gastos y otro para ingresos (`CategoryDonut.svelte`), con una moneda a la vez. Los pedazos muy pequeños y el seleccionado se dibujan más grandes que su proporción; el porcentaje en texto siempre es el real.
+- Los iconos y colores de cada categoría están en `src/lib/category-report.ts`, por nombre. Una categoría nueva sale con un icono genérico hasta agregarla ahí.
 
 ## Retomar aquí
 
@@ -353,15 +355,14 @@ Se adelantó a la fase 5. Pantalla `/reports`, por mes, y detalle por categoría
 
 ### Estado actual
 
-- **Fases 1, 2 y 4:** completas.
+- **Fases 1, 2, 4 y 6:** completas. La fase 6 queda como versión 1, probada por el usuario en local el 2026-12-29.
 - **Fase 3:** descartada. Los préstamos se llevan en la app del banco y en Quipu solo se registra el pago como gasto.
 - **Migraciones:** 0000 a 0008 aplicadas en la base de datos compartida.
 - **Préstamos entre personas:** en producción. El usuario da la app por estable el 2026-12-29 y se quitó el botón RESET.
 
 ### Pendiente inmediato
 
-1. Revisar, desplegar y probar la fase 6: reportes por categoría (código escrito el 2026-12-29, sin probar).
-2. Pasar a la fase 5: estados de cuenta. Hay que definir el alcance con el usuario antes de modelar.
+1. Pasar a la fase 5: estados de cuenta. Hay que definir el alcance con el usuario antes de modelar.
 
 ### Temas abiertos
 
