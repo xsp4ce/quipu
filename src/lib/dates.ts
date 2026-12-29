@@ -115,3 +115,28 @@ const dateTimeFormatter = new Intl.DateTimeFormat('es-PE', {
 export function formatDateTime(date: Date): string {
 	return dateTimeFormatter.format(date);
 }
+
+const MONTH_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])$/;
+
+const monthLabelFormatter = new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+export function currentMonthInLima(): string {
+	return todayInLima().slice(0, 7);
+}
+
+export function isValidMonth(value: string): boolean {
+	return MONTH_PATTERN.test(value);
+}
+
+export function shiftMonth(month: string, offset: number): string {
+	const [year, monthNumber] = month.split('-').map(Number);
+	return new Date(Date.UTC(year, monthNumber - 1 + offset, 1)).toISOString().slice(0, 7);
+}
+
+export function limaMonthRange(month: string): { start: Date; end: Date } {
+	return { start: limaDayRange(`${month}-01`).start, end: limaDayRange(`${shiftMonth(month, 1)}-01`).start };
+}
+
+export function formatMonthLabel(month: string): string {
+	return monthLabelFormatter.format(new Date(`${month}-01T12:00:00Z`));
+}

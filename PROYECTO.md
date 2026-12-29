@@ -338,6 +338,15 @@ Sección al final de Cuentas, con "Me deben" y "Debo". No incluye préstamos ban
 - No se permite pagar más que el saldo pendiente. El pago va en la misma moneda del préstamo.
 - Prestar dinero no suma en los gastos del día. Devolver dinero sí suma, y recibir un préstamo cuenta como ingreso.
 
+## Fase 6: reportes por categoría
+
+Se adelantó a la fase 5. Pantalla `/reports`, por mes, y detalle por categoría en `/reports/[categoryId]`. No usa tablas nuevas.
+
+- Soles y dólares se muestran juntos, sin sumarlos ni convertirlos.
+- El resumen muestra solo ingresos y gastos. Las transferencias no cuentan, incluido el pago de tarjetas.
+- Los préstamos que hago y sus devoluciones no cuentan. Los que me hacen cuentan como ingreso, y devolverlos como gasto.
+- Cada mes se muestra solo, sin compararlo con el anterior (decisión del 2026-12-29). El mes actual es un reporte en progreso.
+
 ## Retomar aquí
 
 Última sesión: 2026-12-29.
@@ -351,7 +360,8 @@ Sección al final de Cuentas, con "Me deben" y "Debo". No incluye préstamos ban
 
 ### Pendiente inmediato
 
-1. Pasar a la fase 5: estados de cuenta. Hay que definir el alcance con el usuario antes de modelar.
+1. Revisar, desplegar y probar la fase 6: reportes por categoría (código escrito el 2026-12-29, sin probar).
+2. Pasar a la fase 5: estados de cuenta. Hay que definir el alcance con el usuario antes de modelar.
 
 ### Temas abiertos
 

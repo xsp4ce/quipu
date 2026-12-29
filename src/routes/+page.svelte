@@ -10,6 +10,12 @@
 	<h1 class="text-xl font-semibold tracking-tight">Quipu</h1>
 	<nav class="flex gap-1">
 		<a
+			href="/reports"
+			class="rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800"
+		>
+			Reportes
+		</a>
+		<a
 			href="/accounts"
 			class="rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800"
 		>
