@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { db } from './db';
-import { categories, creditCardDetails, financialAccounts, personalLoans, transactions, transfers } from './db/schema';
+import { categories, creditCardDetails, financialAccounts, personalLoans, transactions } from './db/schema';
 import { getReferenceRate } from './settings';
 import { CURRENCIES, convertUsdCentsToPen, isCurrency, parseAmountToCents, parseOptionalAmountToCents, type Currency } from '#lib/money.ts';
 import { cardCycle, limaDayRange, shiftDay, todayInLima } from '#lib/dates.ts';
@@ -340,15 +340,6 @@ export async function createAccount(userId: string, input: AccountInput): Promis
 		if (isUniqueViolation(error)) return { error: 'Ya tienes una cuenta con ese nombre' };
 		throw error;
 	}
-}
-
-export async function resetFinancialData(userId: string) {
-	await db.transaction(async (tx) => {
-		await tx.delete(transactions).where(eq(transactions.userId, userId));
-		await tx.delete(transfers).where(eq(transfers.userId, userId));
-		await tx.delete(personalLoans).where(eq(personalLoans.userId, userId));
-		await tx.delete(financialAccounts).where(eq(financialAccounts.userId, userId));
-	});
 }
 
 export async function updateAccount(userId: string, accountId: string, input: AccountInput): Promise<{ error: string } | null> {

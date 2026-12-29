@@ -1,6 +1,5 @@
 import { fail } from '@sveltejs/kit';
 import { getAuthenticatorName } from '@better-auth/passkey';
-import { resetFinancialData } from '#lib/server/accounts.ts';
 import { auth } from '#lib/server/auth.ts';
 import { getReferenceRate, parseReferenceRate, saveReferenceRate } from '#lib/server/settings.ts';
 import { requireUser } from '#lib/server/session.ts';
@@ -35,18 +34,6 @@ export const actions: Actions = {
 
 		await saveReferenceRate(user.id, rate);
 		return { rateSaved: true };
-	},
-	resetData: async ({ locals }) => {
-		const user = requireUser(locals);
-
-		try {
-			await resetFinancialData(user.id);
-		} catch (error) {
-			console.error('Failed to reset financial data', error);
-			return fail(500, { resetError: 'No se pudieron borrar los datos.' });
-		}
-
-		return { resetDone: true };
 	},
 	deletePasskey: async ({ locals, request }) => {
 		requireUser(locals);

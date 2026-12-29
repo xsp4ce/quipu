@@ -340,23 +340,22 @@ Sección al final de Cuentas, con "Me deben" y "Debo". No incluye préstamos ban
 
 ## Retomar aquí
 
-Última sesión: 2026-12-26.
+Última sesión: 2026-12-29.
 
 ### Estado actual
 
 - **Fases 1, 2 y 4:** completas.
 - **Fase 3:** descartada. Los préstamos se llevan en la app del banco y en Quipu solo se registra el pago como gasto.
 - **Migraciones:** 0000 a 0008 aplicadas en la base de datos compartida.
-- **Botón RESET en Ajustes:** borra cuentas, tarjetas, movimientos y transferencias del usuario. Es temporal, para las pruebas.
+- **Préstamos entre personas:** en producción. El usuario da la app por estable el 2026-12-29 y se quitó el botón RESET.
 
 ### Pendiente inmediato
 
-1. Probar los préstamos entre personas en producción. `npm run check` no se ha corrido con este cambio.
-2. Quitar el botón RESET al terminar las pruebas.
-3. Pasar a la fase 5: estados de cuenta.
+1. Pasar a la fase 5: estados de cuenta. Hay que definir el alcance con el usuario antes de modelar.
 
 ### Temas abiertos
 
+- `npm run check` no se ha corrido desde los cambios del 2026-12-26 en adelante.
 - `npm install` reportó vulnerabilidades en dependencias. No se revisaron ni se corrigieron (`npm audit fix --force` puede romper cosas).
 - La categoría "Comisión de billetera" se busca por nombre al registrar una transferencia con comisión. Si se renombra, la comisión falla.
 - La lista de movimientos de una cuenta muestra los últimos 200. No hay paginación.
