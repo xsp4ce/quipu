@@ -36,6 +36,8 @@
 	</a>
 </header>
 
+<div class="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+<div>
 <section class="mt-2">
 	<h1 class="text-2xl font-semibold tracking-tight">{account.name}</h1>
 	<p class="text-sm text-stone-500">
@@ -96,7 +98,9 @@
 	</section>
 {/if}
 
-<section class="mt-6 pb-24">
+</div>
+
+<section class="mt-6 pb-24 lg:mt-2 lg:pb-8">
 	<h2 class="mb-2 text-sm font-medium text-stone-600 dark:text-stone-400">Movimientos</h2>
 	{#if data.movements.length === 0}
 		<p class="py-8 text-center text-stone-500">Sin movimientos.</p>
@@ -120,11 +124,12 @@
 		</ul>
 	{/if}
 </section>
+</div>
 
 {#if !account.archived}
 	<a
 		href="/movements/new?accountId={account.id}"
-		class="fixed right-1/2 bottom-[max(1.5rem,env(safe-area-inset-bottom))] translate-x-1/2 rounded-full bg-teal-700 px-6 py-3.5 font-semibold text-white shadow-lg active:scale-95 dark:bg-teal-600"
+		class="fixed right-1/2 bottom-[max(1.5rem,env(safe-area-inset-bottom))] translate-x-1/2 rounded-full bg-teal-700 px-6 py-3.5 font-semibold text-white shadow-lg active:scale-95 lg:hidden dark:bg-teal-600"
 	>
 		+ Registrar
 	</a>

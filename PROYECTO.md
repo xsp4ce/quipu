@@ -349,6 +349,14 @@ Se adelantó a la fase 5. Pantalla `/reports`, por mes, y detalle por categoría
 - Un círculo para gastos y otro para ingresos (`CategoryDonut.svelte`), con una moneda a la vez. Los pedazos muy pequeños y el seleccionado se dibujan más grandes que su proporción; el porcentaje en texto siempre es el real.
 - Los iconos y colores de cada categoría están en `src/lib/category-report.ts`, por nombre. Una categoría nueva sale con un icono genérico hasta agregarla ahí.
 
+## Vista de escritorio
+
+La app sigue siendo mobile first y se adapta con estilos, sin lógica aparte.
+
+- Desde 1024 px (`lg`): menú lateral (`Sidebar.svelte`) en lugar de los enlaces de arriba y del botón flotante, y pantallas en dos columnas.
+- Desde 768 px (`md`): contenido más ancho y cards en dos columnas.
+- El ancho se define en `src/routes/+layout.svelte`. Una pantalla nueva sale angosta hasta agregar su ruta a `WIDE_ROUTES`.
+
 ## Retomar aquí
 
 Última sesión: 2026-12-29.

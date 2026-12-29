@@ -17,6 +17,7 @@
 	<h1 class="truncate text-lg font-semibold">{data.category.name}</h1>
 </header>
 
+<div class="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-8">
 <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm dark:bg-stone-900">
 	<p class="text-sm text-stone-500 first-letter:uppercase">{data.monthLabel}</p>
 	<div class="mt-1 flex flex-wrap gap-x-4 text-xl font-semibold tabular-nums">
@@ -26,7 +27,7 @@
 	</div>
 </section>
 
-<section class="mt-6 pb-8">
+<section class="mt-6 pb-8 lg:mt-4">
 	{#if data.movements.length === 0}
 		<p class="py-8 text-center text-stone-500">Sin movimientos este mes.</p>
 	{:else}
@@ -45,3 +46,4 @@
 		</ul>
 	{/if}
 </section>
+</div>

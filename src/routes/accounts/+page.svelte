@@ -32,7 +32,7 @@
 
 <header class="flex items-center justify-between py-2">
 	<div class="flex items-center gap-3">
-		<a href="/" class="rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800">
+		<a href="/" class="lg:hidden rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800">
 			‹ Inicio
 		</a>
 		<h1 class="text-lg font-semibold">Cuentas</h1>
@@ -46,7 +46,7 @@
 	{#if section.accounts.length > 0}
 		<section class="mt-6">
 			<h2 class="mb-2 text-sm font-medium text-stone-600 dark:text-stone-400">{section.title}</h2>
-			<div class="flex flex-col gap-3">
+			<div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
 				{#each section.accounts as account (account.id)}
 					<AccountCard {account} />
 				{/each}
@@ -58,7 +58,7 @@
 {#if data.archived.length > 0}
 	<details class="mt-8">
 		<summary class="cursor-pointer text-sm text-stone-500">Archivadas ({data.archived.length})</summary>
-		<div class="mt-3 flex flex-col gap-3 opacity-70">
+		<div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 opacity-70">
 			{#each data.archived as account (account.id)}
 				<AccountCard {account} />
 			{/each}
@@ -78,7 +78,7 @@
 	{/if}
 	{#each loanGroups as group (group.direction)}
 		<h3 class="mt-4 mb-2 text-sm font-medium text-stone-600 dark:text-stone-400">{LOAN_DIRECTION_LABELS[group.direction]}</h3>
-		<div class="flex flex-col gap-3">
+		<div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
 			{#each group.loans as loan (loan.id)}
 				{@render loanCard(loan)}
 			{/each}
@@ -87,7 +87,7 @@
 	{#if data.settledLoans.length > 0}
 		<details class="mt-4">
 			<summary class="cursor-pointer text-sm text-stone-500">Préstamos archivados ({data.settledLoans.length})</summary>
-			<div class="mt-3 flex flex-col gap-3 opacity-70">
+			<div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 opacity-70">
 				{#each data.settledLoans as loan (loan.id)}
 					{@render loanCard(loan)}
 				{/each}

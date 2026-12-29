@@ -35,7 +35,7 @@
 </svelte:head>
 
 <header class="flex items-center gap-3 py-2">
-	<a href="/" class="rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800">
+	<a href="/" class="lg:hidden rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800">
 		‹ Volver
 	</a>
 	<h1 class="text-lg font-semibold">Ajustes</h1>

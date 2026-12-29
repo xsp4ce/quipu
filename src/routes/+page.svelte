@@ -7,8 +7,8 @@
 </script>
 
 <header class="flex items-center justify-between py-2">
-	<h1 class="text-xl font-semibold tracking-tight">Quipu</h1>
-	<nav class="flex gap-1">
+	<h1 class="text-xl font-semibold tracking-tight"><span class="lg:hidden">Quipu</span><span class="hidden lg:inline">Inicio</span></h1>
+	<nav class="flex gap-1 lg:hidden">
 		<a
 			href="/reports"
 			class="rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800"
@@ -30,6 +30,8 @@
 	</nav>
 </header>
 
+<div class="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+<div>
 <nav class="mt-4 flex items-center justify-between" aria-label="Cambiar de día">
 	<a
 		href={data.previousHref}
@@ -66,7 +68,9 @@
 	{/each}
 </section>
 
-<section class="mt-6 pb-24">
+</div>
+
+<section class="mt-6 pb-24 lg:mt-4 lg:pb-8">
 	{#if data.expenses.length === 0}
 		<p class="py-12 text-center text-stone-500">No hay gastos registrados este día.</p>
 	{:else}
@@ -87,10 +91,11 @@
 		</ul>
 	{/if}
 </section>
+</div>
 
 <a
 	href={data.isToday ? '/movements/new' : `/movements/new?day=${data.day}`}
-	class="fixed right-1/2 bottom-[max(1.5rem,env(safe-area-inset-bottom))] translate-x-1/2 rounded-full bg-teal-700 px-6 py-3.5 font-semibold text-white shadow-lg active:scale-95 dark:bg-teal-600"
+	class="fixed right-1/2 bottom-[max(1.5rem,env(safe-area-inset-bottom))] translate-x-1/2 rounded-full bg-teal-700 px-6 py-3.5 font-semibold text-white shadow-lg active:scale-95 lg:hidden dark:bg-teal-600"
 >
 	+ Registrar
 </a>

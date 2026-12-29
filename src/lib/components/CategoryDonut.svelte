@@ -88,7 +88,7 @@
 	}
 </script>
 
-<section class="category-colors mt-6">
+<section class="category-colors mt-6 min-w-0">
 	<div class="mb-2 flex items-center justify-between gap-3">
 		<h2 class="text-sm font-medium text-stone-600 dark:text-stone-400">{title}</h2>
 		{#if availableCurrencies.length > 1}

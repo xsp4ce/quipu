@@ -22,6 +22,7 @@
 	<h1 class="truncate text-lg font-semibold">{loan.person}</h1>
 </header>
 
+<div class="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8">
 <section class="mt-4 rounded-2xl bg-white p-4 shadow-sm dark:bg-stone-900">
 	<p class="text-xs font-medium tracking-wide text-stone-500 uppercase">{LOAN_DIRECTION_LABELS[loan.direction]}</p>
 	<p class="mt-1 text-2xl font-semibold tabular-nums">{formatCents(loan.pendingCents, loan.currency)}</p>
@@ -37,7 +38,7 @@
 	</a>
 {/if}
 
-<section class="mt-6">
+<section class="mt-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-4">
 	<h2 class="mb-2 text-sm font-medium text-stone-600 dark:text-stone-400">Movimientos</h2>
 	{#if data.movements.length === 0}
 		<p class="py-4 text-center text-stone-500">Sin movimientos.</p>
@@ -83,3 +84,4 @@
 		{#if form?.deleteError}<p class="mt-1 text-center text-sm text-red-600" role="alert">{form.deleteError}</p>{/if}
 	</form>
 </details>
+</div>

@@ -26,13 +26,13 @@
 {/snippet}
 
 <header class="flex items-center gap-3 py-2">
-	<a href="/" class="rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800">
+	<a href="/" class="lg:hidden rounded-full px-3 py-1.5 text-sm text-stone-600 active:bg-stone-200 dark:text-stone-400 dark:active:bg-stone-800">
 		‹ Inicio
 	</a>
 	<h1 class="text-lg font-semibold">Reportes</h1>
 </header>
 
-<nav class="mt-4 flex items-center justify-between" aria-label="Cambiar de mes">
+<nav class="mt-4 flex items-center justify-between lg:justify-start lg:gap-6" aria-label="Cambiar de mes">
 	<a href="/reports?month={data.previousMonth}" class={arrowClass} aria-label="Mes anterior">‹</a>
 	<div class="text-center">
 		<p class="text-lg font-medium first-letter:uppercase">{data.monthLabel}</p>
@@ -47,13 +47,13 @@
 	{/if}
 </nav>
 
-<dl class="mt-5 divide-y divide-stone-200 rounded-2xl bg-white shadow-sm dark:divide-stone-800 dark:bg-stone-900">
+<dl class="mt-5 divide-y divide-stone-200 rounded-2xl md:grid md:grid-cols-2 md:divide-x md:divide-y-0 bg-white shadow-sm dark:divide-stone-800 dark:bg-stone-900">
 	{@render amounts('Ingresos', report.income)}
 	{@render amounts('Gastos', report.expense)}
 </dl>
 
 {#key data.month}
-	<div class="pb-8">
+	<div class="pb-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
 		<CategoryDonut
 			title="Gastos por categoría"
 			empty="No hay gastos este mes."
