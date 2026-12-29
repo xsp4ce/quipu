@@ -239,7 +239,7 @@ Desarrollo local desde el celular:
 
 ### Categorías
 
-- Gasto: Comida, Combustible, Pago de servicios, Suscripciones, Comisión de billetera, Pago de préstamo (bancos), Devolución de dinero (dinero que me prestaron y devuelvo), Préstamo a personas.
+- Gasto: Comida, Combustible, Pago de servicios, Suscripciones, Comisión de billetera, Pago de préstamo (bancos), Devolución de dinero (dinero que me prestaron y devuelvo), Préstamo a personas, Compras (tienda física u online), Salud (medicinas, consultas, imágenes).
 - Ingreso: Sueldo, Freelance, Devoluciones, Otros, Préstamo recibido.
 
 ### Comisión de billetera
@@ -346,7 +346,7 @@ Sección al final de Cuentas, con "Me deben" y "Debo". No incluye préstamos ban
 
 - **Fases 1, 2 y 4:** completas.
 - **Fase 3:** descartada. Los préstamos se llevan en la app del banco y en Quipu solo se registra el pago como gasto.
-- **Migraciones:** 0000 a 0006 aplicadas en la base de datos compartida.
+- **Migraciones:** 0000 a 0008 aplicadas en la base de datos compartida.
 - **Botón RESET en Ajustes:** borra cuentas, tarjetas, movimientos y transferencias del usuario. Es temporal, para las pruebas.
 
 ### Pendiente inmediato

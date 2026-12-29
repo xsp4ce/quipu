@@ -50,6 +50,20 @@
       "when": 1798425761632,
       "tag": "0006_personal_loans",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798524274454,
+      "tag": "0007_add_shopping_category",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798524669509,
+      "tag": "0008_add_health_category",
+      "breakpoints": true
     }
   ]
 }

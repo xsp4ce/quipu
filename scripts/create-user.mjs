@@ -5,7 +5,7 @@ import postgres from 'postgres';
 import { hashPassword } from 'better-auth/crypto';
 
 const DEFAULT_CATEGORIES = {
-	expense: ['Comida', 'Combustible', 'Pago de servicios', 'Suscripciones', 'Comisión de billetera', 'Pago de préstamo', 'Devolución de dinero', 'Préstamo a personas'],
+	expense: ['Comida', 'Combustible', 'Pago de servicios', 'Suscripciones', 'Comisión de billetera', 'Pago de préstamo', 'Devolución de dinero', 'Préstamo a personas', 'Compras', 'Salud'],
 	income: ['Sueldo', 'Freelance', 'Devoluciones', 'Otros', 'Préstamo recibido']
 };
 
